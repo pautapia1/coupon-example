@@ -1,0 +1,46 @@
+pipeline {
+    agent any
+
+    parameters {
+        choice(name: 'TEST_SCOPE', choices: ['SMOKE', 'TARGETED', 'FULL'],
+               description: 'Test execution scope')
+    }
+
+    stages {
+        stage('Checkout') {
+            steps { checkout scm }
+        }
+
+        stage('Execute Tests') {
+            steps {
+                script {
+                    def tags = [SMOKE: '@smoke', TARGETED: '@coupon']
+                    def tag = tags[params.TEST_SCOPE]
+                    def options = tag ? "-Dkarate.options=\"--tags ${tag}\"" : ''
+                    sh "mvn clean test ${options}"
+                }
+            }
+        }
+    }
+
+    post {
+        always {
+            archiveArtifacts artifacts: 'target/karate-reports/**', allowEmptyArchive: true
+            junit testResults: 'target/surefire-reports/*.xml', allowEmptyResults: true
+
+            withCredentials([string(credentialsId: 'xray-client-id', variable: 'XRAY_ID'),
+                             string(credentialsId: 'xray-client-secret', variable: 'XRAY_SECRET')]) {
+                sh '''
+                    jq -s add target/karate-reports/*.json > target/cucumber.json
+                    BODY=$(jq -n --arg id "$XRAY_ID" --arg secret "$XRAY_SECRET" \
+                        '{client_id: $id, client_secret: $secret}')
+                    TOKEN=$(curl -sf -H "Content-Type: application/json" -d "$BODY" \
+                        https://xray.cloud.getxray.app/api/v2/authenticate | tr -d '"')
+                    curl -sf -H "Authorization: Bearer $TOKEN" \
+                        -F results=@target/cucumber.json -F info=@info.json \
+                        https://xray.cloud.getxray.app/api/v2/import/execution/cucumber/multipart
+                '''
+            }
+        }
+    }
+}

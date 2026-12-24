@@ -1,0 +1,5 @@
+{
+  "total100":   { "cartId": "CART-100",  "userId": "USER-001" },
+  "total49_99": { "cartId": "CART-4999", "userId": "USER-001" },
+  "total50":    { "cartId": "CART-50",   "userId": "USER-001" }
+}

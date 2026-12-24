@@ -1,0 +1,8 @@
+{
+  "fields": {
+    "project": { "key": "QA" },
+    "summary": "Automated Coupon Regression",
+    "issuetype": { "name": "Test Execution" }
+  },
+  "xrayFields": { "testPlanKey": "QA-100", "environments": ["QA"] }
+}
