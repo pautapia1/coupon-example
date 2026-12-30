@@ -1,184 +1,135 @@
 # Coupon API - Karate
 
-Proyecto de ejemplo con una API ficticia y tests generados con Claude.
-Incluye automatizacion de API Testing, reportes HTML de Karate y Allure,
-y una integracion preparada para Jenkins y Xray Cloud.
+Sample project with a fictitious API and Claude-generated tests. It includes API test automation, Karate and Allure HTML reports, and an integration prepared for Jenkins and Xray Cloud.
 
-`<sub>`{=html}Sample project with a fictitious API and Claude-generated
-tests. Includes API test automation, Karate and Allure HTML reports, and
-integration prepared for Jenkins and Xray Cloud.`</sub>`{=html}
+## Tech Stack
 
-`<sub>`{=html}Projet d'exemple avec une API fictive et des tests generes
-avec Claude. Inclut l'automatisation des tests API, les rapports HTML
-Karate et Allure, ainsi qu'une integration preparee pour Jenkins et Xray
-Cloud.`</sub>`{=html}
+| Technology    | Version / Purpose                          |
+|---------------|--------------------------------------------|
+| Java          | 11 or higher                               |
+| Maven         | Build and test execution                   |
+| Karate        | 1.4.1                                      |
+| JUnit         | 5                                          |
+| Allure Karate | 2.28.1                                     |
+| Allure Maven  | 2.12.0                                     |
+| Python        | 3 (mock API)                               |
+| Docker        | Mock API container                         |
+| Jenkins       | CI/CD                                      |
+| Xray Cloud    | Test result management                     |
+| Claude        | AI-assisted test design and generation     |
 
-## Tecnologias
+## Prerequisites
 
-  Tecnologia      Version / Uso
-  --------------- --------------------------------------------
-  Java            11 o superior
-  Maven           Gestion y ejecucion
-  Karate          1.4.1
-  JUnit           5
-  Allure Karate   2.28.1
-  Allure Maven    2.12.0
-  Python          3
-  Jenkins         CI/CD
-  Xray Cloud      Gestion de resultados de testing
-  Claude          Asistencia en diseno y generacion de tests
+- Java 11 or higher
+- Maven
+- Python 3
+- Docker
+- A web browser to view the HTML reports
 
-## Requisitos
+## Getting Started
 
--   Java 11 o superior.
--   Maven.
--   Python 3.
--   Navegador web para visualizar los reportes HTML.
+The mock API must be running before you execute the tests.
 
-## Ejecucion
+### 1. Start the mock API
 
-La API mock debe estar disponible antes de ejecutar los tests.
+In a first terminal:
 
-**1. Iniciar la API**
-
-Terminal 1:
-
-``` bash
-python3 mock/mock_api.py
+```bash
+docker build -t mock-api .
+docker run --rm -p 8080:8080 mock-api
 ```
 
-**2. Ejecutar todos los tests**
+### 2. Run all tests
 
-Terminal 2:
+In a second terminal:
 
-``` bash
+```bash
 mvn clean test
 ```
 
-**3. Ejecutar unicamente los tests Smoke**
+### 3. Run only the smoke tests
 
-``` bash
+```bash
 mvn clean test "-Dkarate.options=--tags @smoke"
 ```
 
-## Reportes de ejecucion
+## Test Reports
 
-El proyecto genera dos reportes HTML complementarios.
+The project produces two complementary HTML reports, plus JUnit XML results for CI/CD tools.
 
-### 1. Karate HTML Report
+### Karate HTML Report
 
-Reporte nativo de Karate con informacion detallada de la ejecucion:
+Karate's native report, with detailed execution information:
 
--   Features y escenarios.
--   Resultados Passed / Failed.
--   Requests y responses HTTP.
--   Errores y trazas de ejecucion.
--   Tiempos de ejecucion.
+- Features and scenarios
+- Passed / failed results
+- HTTP requests and responses
+- Errors and stack traces
+- Execution times
 
-Ubicacion:
+### Allure HTML Report
 
-``` text
-target/karate-reports/karate-summary.html
-```
+A visual dashboard built through the Allure Karate integration:
 
-### 2. Allure HTML Report
+- Results per scenario
+- Passed / failed status
+- Execution steps
+- Test duration
+- Evidence and details recorded by the adapter
 
-Integracion con Allure Karate para generar un dashboard visual de los
-resultados.
+Generate the report:
 
-Informacion disponible:
-
--   Resultados por escenario.
--   Estados Passed / Failed.
--   Pasos de ejecucion.
--   Duracion de los tests.
--   Evidencias y detalles registrados por el adaptador.
-
-**Generar el reporte:**
-
-``` bash
+```bash
 mvn allure:report
 ```
 
-**Visualizar el reporte directamente:**
+Or generate it and open it directly in the browser:
 
-``` bash
+```bash
 mvn allure:serve
 ```
 
-Ubicaciones:
+### JUnit XML
 
-``` text
+Maven Surefire generates XML results for integration with CI/CD tools.
+
+### Output structure
+
+```text
 target/
-|-- allure-results/
-|   |-- *-result.json
-|   `-- *-container.json
-|
-`-- site/
-    `-- allure-maven-plugin/
-        `-- index.html
-```
-
-### 3. JUnit XML
-
-Maven Surefire genera los resultados XML para su integracion con
-herramientas de CI/CD.
-
-Ubicacion:
-
-``` text
-target/surefire-reports/
-```
-
-## Estructura de reportes
-
-``` text
-target/
-|
 |-- karate-reports/
 |   `-- karate-summary.html
-|
 |-- allure-results/
 |   |-- *-result.json
 |   `-- *-container.json
-|
 |-- site/
 |   `-- allure-maven-plugin/
-|       `-- index.html
-|
+|       `-- index.html          # created by mvn allure:report
 `-- surefire-reports/
     `-- TEST-*.xml
 ```
 
-## Jenkins & Xray Cloud
+## Jenkins and Xray Cloud
 
-El proyecto incluye un `Jenkinsfile` preparado para automatizar la
-ejecucion de los tests y gestionar sus resultados.
+The project includes a `Jenkinsfile` to automate test execution and manage the results. The Karate, Allure and JUnit reports can be used as execution evidence within the pipeline.
 
-Requisitos de configuracion:
+Configuration requirements:
 
--   Jenkins configurado con Java y Maven.
--   Agente con acceso a la API mock o a una API desplegada y accesible.
--   Credenciales de Xray Cloud configuradas en Jenkins.
--   Configuracion de importacion de resultados en Xray Cloud.
+- Jenkins configured with Java and Maven
+- An agent with access to the mock API, or to a deployed and reachable API
+- Xray Cloud credentials configured in Jenkins
+- Xray Cloud result import configured
 
-Los reportes Karate, Allure y JUnit pueden utilizarse como evidencias de
-ejecucion dentro del pipeline.
+## AI-Assisted Test Design
 
-El `Jenkinsfile` necesita Xray Cloud, sus credenciales y una API
-accesible desde el agente.
+Claude is used as an assistant to:
 
-## AI-assisted test design
+- Design test scenarios
+- Generate test cases
+- Identify negative scenarios
+- Define acceptance criteria
+- Expand the functional coverage of the API
 
-Claude se utiliza como asistente para:
+---
 
--   Diseno de escenarios de prueba.
--   Generacion de casos de prueba.
--   Identificacion de escenarios negativos.
--   Definicion de criterios de aceptacion.
--   Ampliacion de la cobertura funcional de la API.
-
-------------------------------------------------------------------------
-
-**QA Automation \| API Testing \| Karate \| Java \| Maven \| Allure \|
-Jenkins \| Xray \| AI-assisted Testing**
+**QA Automation | API Testing | Karate | Java | Maven | Allure | Jenkins | Xray | AI-Assisted Testing**
